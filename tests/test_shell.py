@@ -58,3 +58,14 @@ def test_antisymmetric_and_cumulative_identities() -> None:
         atol=1e-12,
         rtol=1e-12,
     )
+
+
+def test_band_support():
+    from shell import patch_average, band_coupling
+    a = np.array([[0., 2.], [-2., 0.]])
+    skew, count = patch_average([a, a*np.nan, 2*a])
+    short = np.array([True, False])
+    assert count[0, 1] == 2
+    assert band_coupling(skew, count, ~short, short) == -3
+    result = cumulative_shell_flux(skew, build_shell_grid([10, 20, 40]))
+    assert result["pi_total"][1] == 3

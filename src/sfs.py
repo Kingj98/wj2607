@@ -93,25 +93,12 @@ def _mask_2d(ny: int, nx: int, ell_km: float, dx_km: float, dy_km: float) -> np.
 
 
 def compute_pi_field_1d_along(u: np.ndarray, v: np.ndarray, ell_km: float, dx_km: float, dy_km: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return `Pi_l`, valid mask, and stress components for 1D along-track filtering."""
+    """Return `Pi_l`, geometric mask, and stress components for 1D along-track filtering."""
     pi, tau = _compute(u, v, top_hat_along(ell_km, dy_km), dx_km, dy_km, axis=0)
     return pi, _mask_1d(u.shape[0], u.shape[1], ell_km, dy_km), tau
 
 
 def compute_pi_field_2d(u: np.ndarray, v: np.ndarray, ell_km: float, dx_km: float, dy_km: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return `Pi_l`, valid mask, and stress components for 2D disk filtering."""
+    """Return `Pi_l`, geometric mask, and stress components for 2D disk filtering."""
     pi, tau = _compute(u, v, top_hat_disk(ell_km, dx_km, dy_km), dx_km, dy_km, axis=None)
     return pi, _mask_2d(u.shape[0], u.shape[1], ell_km, dx_km, dy_km), tau
-
-
-def summarize(pi: np.ndarray, mask: np.ndarray) -> dict[str, float | int]:
-    values = np.asarray(pi, dtype=float)[np.asarray(mask, dtype=bool)]
-    values = values[np.isfinite(values)]
-    if values.size == 0:
-        return {"n_valid": 0, "mean": np.nan, "median": np.nan, "fraction_positive": np.nan}
-    return {
-        "n_valid": int(values.size),
-        "mean": float(values.mean()),
-        "median": float(np.median(values)),
-        "fraction_positive": float(np.mean(values > 0)),
-    }

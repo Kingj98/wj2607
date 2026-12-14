@@ -13,9 +13,9 @@ from transfer import parseval_residual, tail_integral_from_tk, transfer_spectrum
 
 def test_transfer_parseval_identity() -> None:
     rng = np.random.default_rng(42)
-    fields = [rng.standard_normal(512) for _ in range(4)]
-    residual = parseval_residual(*fields, spacing_m=2.5)
-    assert abs(residual) < 1e-10
+    for n in (128, 129, 512):
+        fields = rng.standard_normal((4, n))
+        assert abs(parseval_residual(*fields, spacing_m=2.5)) < 1e-10
 
 
 def test_tail_integral_ends_at_zero() -> None:

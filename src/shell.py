@@ -163,21 +163,26 @@ def cumulative_shell_flux(matrix: np.ndarray, shell_grid: ShellGrid) -> dict[str
     wavelength = shell_grid.wavelength_center_km
     ratio = wavelength[None, :] / wavelength[:, None]
     local = (ratio >= LOCAL_RATIO_MIN) & (ratio <= LOCAL_RATIO_MAX)
-    total_flux = np.full(wavelength.size, np.nan)
-    local_flux = np.full(wavelength.size, np.nan)
-    nonlocal_flux = np.full(wavelength.size, np.nan)
-    for index, threshold in enumerate(wavelength):
-        receiver = wavelength < threshold
-        if not receiver.any():
-            continue
-        block = values[receiver, :]
-        local_block = local[receiver, :]
-        total_flux[index] = block.sum()
-        local_flux[index] = (block * local_block).sum()
-        nonlocal_flux[index] = (block * ~local_block).sum()
-    return {
-        "lambda_star_km": wavelength.copy(),
-        "pi_total": total_flux,
-        "pi_local": local_flux,
-        "pi_nonlocal": nonlocal_flux,
-    }
+    if not np.allclose(values, -values.T, rtol=1e-10, atol=1e-20):
+        raise ValueError("expected antisymmetric transfers")
+    result = np.full((3, wavelength.size), np.nan)
+    for i, threshold in enumerate(wavelength[1:], 1):
+        short = wavelength < threshold
+        crossing = short[:, None] & ~short[None, :]
+        result[:, i] = (values[crossing].sum(), values[crossing & local].sum(),
+                        values[crossing & ~local].sum())
+    return dict(lambda_star_km=wavelength.copy(), pi_total=result[0],
+                pi_local=result[1], pi_nonlocal=result[2])
+
+
+def patch_average(matrices):
+    """Average supported pairs before antisymmetrization. Retain counts for band means."""
+    count = np.isfinite(matrices).sum(axis=0)
+    mean = np.nansum(matrices, axis=0) / np.maximum(count, 1)
+    return antisymmetric_transfer(mean), count
+
+
+def band_coupling(skew, count, receiver, donor):
+    """Boolean shell masks; negative for net downscale if receiver is mesoscale."""
+    selected = receiver[:, None] & donor[None, :] & (count > 0)
+    return np.average(skew[selected], weights=count[selected]) if selected.any() else np.nan
