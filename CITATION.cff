@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use these routines, please cite this software."
+type: software
+title: "Cross-Scale Diagnostics for SWOT Observations in the Kuroshio Extension"
+version: "1.0.0"
+authors:
+  - family-names: Wang
+    given-names: Jue
+    affiliation: "Institute of Oceanology, Chinese Academy of Sciences"
+license: MIT
+repository-code: "https://github.com/Kingj98/wj2607"
+abstract: >-
+  Python routines for estimating kinetic energy transfer from SWOT geostrophic
+  velocities in the Kuroshio Extension. The routines compute spectral flux,
+  shell-to-shell transfer, and subfilter-scale flux and quantify how often
+  strong forward-transfer events occur during repeated satellite passes.
+  Tests use synthetic inputs. Observational and model data are distributed
+  separately by their respective providers.
+keywords:
+  - SWOT
+  - Kuroshio Extension
+  - kinetic energy transfer
+  - subfilter-scale flux
+  - satellite altimetry
